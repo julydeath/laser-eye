@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# photos of your home stay on your machine
+data/photos/
+runs/
+results/
+*.pt
+*.sqlite
+.DS_Store

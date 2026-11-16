@@ -1,0 +1,9 @@
+[project]
+name = "laser-eye"
+version = "0.0.1"
+description = "See a space, understand a request, mark the answer with light."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

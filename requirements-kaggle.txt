@@ -1,0 +1,6 @@
+# Kaggle GPU notebook (SAM 3 and Grounding DINO). Install the latest transformers:
+#   pip install -U transformers accelerate
+transformers
+accelerate
+opencv-python-headless
+pillow

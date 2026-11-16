@@ -1,0 +1,9 @@
+# Mac (M1, 8 GB). Python 3.11 or 3.12 recommended.
+ultralytics                                  # latest: YOLO26 / YOLOE-26 need a 2026 release
+git+https://github.com/ultralytics/CLIP.git  # text encoder package YOLOE needs for text prompts
+opencv-python
+numpy
+pillow
+sounddevice                                  # voice push-to-talk (Day 9)
+pytest
+# First YOLOE run downloads yoloe-26s-seg.pt and a ~242 MB text encoder (mobileclip2_b.ts). Needs internet once.

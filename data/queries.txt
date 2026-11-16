@@ -1,0 +1,8 @@
+# Home finder test things. One per line. The labeller and bake-off use exactly these names.
+# Keep the list short: every extra thing is ~50 more clicks while labelling.
+car keys
+tv remote
+phone
+wallet
+bottle cap
+water bottle
