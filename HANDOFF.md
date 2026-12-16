@@ -41,11 +41,16 @@ The old master plan (some parts are now superseded, see Decisions): https://clau
 - "Look closer" didn't help, because the same model checks itself.
 - **FastSAM-s** (class-agnostic boxes; `FastSAM-s.pt` is local and git-ignored) boxed **every** desk item, including the coin cells and the key fob, in 3.8 s on MPS. This is the first half of "teach it my things".
 
-**Next: "teach it my things" (half built, waiting on Manoj)**
-1. FastSAM proposals on tiles → **DINOv2-small** fingerprints → compare with enrolled examples. Each box goes to the thing it looks most like, so the phone and wallet can't both win the same box. Untaught names fall back to Moondream.
-2. Teaching in the playground: draw a box, type a name; examples saved to `data/things/` (git-ignored).
-3. **Manoj to do:** `uv pip install transformers`; take 3 teaching photos with things moved between shots and one phone face-down, plus 2 test photos named `test_*.jpg`, all in `data/photos/`.
-4. Gate: at least **9 out of 10** taught things found on *fresh* photos.
+**"Teach it my things": built 17 Dec 2026, accuracy not good enough yet**
+- `laser_eye/things.py`: FastSAM proposals on tiles → fingerprints → compare with taught examples **and** with "background" examples (150 random non-taught boxes per teaching photo). Each box goes to whatever it resembles most. Per-thing cut-off: a thing that resembles clutter needs a higher score. Background look-alikes of a newly taught thing are purged. `tests/test_things.py` (9 tests, fake models).
+- Playground: a **Teach** button (drag a box with mouse or finger, name it, Save), a "My things" list (click to find, × to forget), and taught matches drawn as boxes with scores (dashed grey = closest misses, with the reason). Untaught names still go to Moondream. Examples are saved in `data/things/` (git-ignored).
+- **Fingerprint model:** DINOv2-small when `transformers` is installed; otherwise a **stand-in, ConvNeXt-tiny** (torchvision ImageNet weights). Only the stand-in has been tested so far.
+- **Results with the stand-in:** teaching works through the page (11 s the first time, then about 0.1 s each). On the same desk photo every taught item scores 0.96–0.99, but there are many wrong matches at 0.74–0.84. On the **room photo** (never taught) it's poor: 16 "lighters", including the curtain and chair, and no batteries. The stand-in rates everything as fairly similar.
+- **Next:**
+  1. Manoj: `uv pip install transformers`, then re-test with DINOv2.
+  2. Manoj: take teaching photos *from the same viewpoint as the test photos* (3 photos with things moved, one phone face-down; teach **every** copy in each photo), plus 2 fresh test photos named `test_*.jpg`.
+  3. Then tune the cut-offs on those. Ideas if still noisy: a size sanity check for a fixed camera, a "best minus margin" rule, more examples per thing.
+- Gate: at least **9 out of 10** taught things found on *fresh* photos, with at most 1 wrong match per 20 questions.
 
 **Roadmap after that** (details in `docs/BUSINESS.md`)
 
