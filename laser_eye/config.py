@@ -28,7 +28,9 @@ _load_dotenv()
 class Settings:
     # S22 Ultra running the "IP Webcam" app, e.g. http://192.168.1.23:8080
     camera_url: str = os.environ.get("LASER_EYE_CAMERA_URL", "")
-    # Cloudflare Workers AI (free daily allocation) for Moondream + Whisper
+    # Moondream's own cloud (free monthly credits) for the moondream finder
+    moondream_api_key: str = os.environ.get("MOONDREAM_API_KEY", "")
+    # Cloudflare Workers AI (free daily allocation) for Whisper speech-to-text
     cf_account_id: str = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
     cf_api_token: str = os.environ.get("CLOUDFLARE_API_TOKEN", "")
     # Local detector weights (downloaded automatically by ultralytics on first use)

@@ -63,13 +63,13 @@ def merge_points(points: Iterable[Point], radius: float) -> list[Point]:
     return kept
 
 
-def dedupe(points: Iterable[Sequence[float]], radius: float, presorted: bool = False) -> list[Point]:
+def dedupe(points: Iterable[Sequence[float]], radius: float, presorted: bool = False, keep_size: bool = False) -> list:
     """Merge duplicates from the full frame and overlapping tiles.
 
     Points may carry a box size: (x, y, score[, w, h]). Points are taken in
     order (highest score first unless `presorted`); a point is dropped if it is
     within `radius` of a kept point, or inside a kept point's box.
-    Returns plain (x, y, score) points.
+    Returns plain (x, y, score) points, or the kept items unchanged with `keep_size`.
     """
     kept: list[Sequence[float]] = []
     ordered = points if presorted else sorted(points, key=lambda q: q[2], reverse=True)
@@ -84,6 +84,8 @@ def dedupe(points: Iterable[Sequence[float]], radius: float, presorted: bool = F
                 break
         if not dup:
             kept.append(p)
+    if keep_size:
+        return [tuple(float(v) for v in k) for k in kept]
     return [(float(k[0]), float(k[1]), float(k[2])) for k in kept]
 
 

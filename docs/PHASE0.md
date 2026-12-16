@@ -36,7 +36,8 @@ Master plan: [AI Laser Eye — Research & Master Plan v1](https://claude.ai/arti
 2. **Kaggle**: sign up and verify your phone number (needed for GPU and internet in notebooks).
    Add two secrets in a notebook (Add-ons → Secrets): `HF_TOKEN` (from step 1) and `GITHUB_TOKEN`
    (a GitHub fine-grained token with read access to this repo).
-3. **Cloudflare**: sign up, copy your Account ID, create an API token with the "Workers AI" permission.
+3. **Cloudflare**: sign up, copy your Account ID, create an API token with the "Workers AI" permission (used for voice).
+4. **Moondream**: sign up at https://moondream.ai and create an API key (free monthly credits).
 
 **Mac:**
 
@@ -45,7 +46,7 @@ git clone https://github.com/julydeath/laser-eye.git
 cd laser-eye
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-mac.txt
-cp .env.example .env      # then fill in the camera URL and Cloudflare keys
+cp .env.example .env      # then fill in the camera URL, Moondream and Cloudflare keys
 pytest                    # all tests should pass
 ```
 
@@ -84,7 +85,7 @@ About 300 decisions, roughly 1.5–2 hours. Labels go in `data/labels.json` (coo
 | Finder | Runs on | Why it is in the race |
 | --- | --- | --- |
 | `yoloe` grid 1, 2, 3 | Mac | Fastest; can run on every frame. Tiles (grid 2 or 3) help tiny things |
-| `moondream` | Cloudflare (free) | Built for pointing; too big for 8 GB |
+| `moondream` | Moondream cloud (free credits) | Built for pointing; too big for 8 GB |
 | `sam3` | Kaggle GPU | Finds every instance of a concept |
 | `gdino` grid 1, 2 | Kaggle GPU | Strong on small and crowded objects |
 

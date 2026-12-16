@@ -1,89 +1,75 @@
-# Laser Eye — handoff for Claude Code (read this first)
+# Laser Eye: handoff (read this first)
 
-You are continuing work with Manoj on **Laser Eye**, in this repo on his Mac. This file is the whole context
-from the planning chat. Read it fully, then read `README.md` and `docs/PHASE0.md`.
+Last updated: **17 December 2026**. This file is the working context for any Claude session, on the Mac, on the web or on the phone. Then read `README.md`, `docs/PHASE0.md` and `docs/BUSINESS.md`.
 
 ## What Laser Eye is
 
-A box that watches a space, understands a spoken request, and answers by putting light on the real thing:
-one dot per object, many dots at once. "Where are my car keys?" → a dot on the keys. "Show me every bottle cap" →
-a dot on each cap, all at once. Long term: a ceiling unit, up to 100 simultaneous dots, room measurement, guided
-hands-on tasks via "skill packs" (electronics bench, kitchen, scrap sorting), links to Manoj's Replymint app and a
-future EMG wrist band.
+A box that watches a space, understands a spoken request, and answers by **putting light on the real thing**. "Where are my car keys?" → light on the keys. "Show me every battery" → every battery lit at once.
 
-Master plan (architecture, model choices, light engines, safety, roadmap):
-https://claude.ai/artifact/PKU43dsT8cKbtiLKjqc7yo
+The current product shape (agreed Dec 2026) is a **"head"**: a camera and a projector that move together, mounted on the ceiling. It has two memories:
 
-## Decisions already made (do not reopen without asking)
+1. **Shelf map ("where is it kept?").** In shops, stores and lab cupboards the item is usually hidden in a box or drawer. The head learns which container holds what, and the projector **outlines that box or drawer**.
+2. **Sightings ("where did I leave it?").** Loose, visible things on benches, desks and floors are found by vision and lit up.
 
-- Camera: Samsung S22 Ultra via the **IP Webcam** Android app (`/shot.jpg` = full-res photo). Zoom fixed at 1x.
-- Compute: MacBook **M1 Air, 8 GB RAM**. Free cloud only for models that do not fit. Own GPU later.
-- A 4–5 s answer is fine for now.
-- Models: specialist pretrained vision models, not a general chat model. A small language model only for
-  turning speech into commands (later; Phase 0 uses regex patterns).
-- Light: dots only, no drawn shapes. Phase 0 draws dots on the photo; Phase 1 adds a real laser.
-- Open-source models are fine. English only. Budget ₹0 for Phase 0.
-- First use case: **Home finder** (keys, remote, phone, wallet, bottle caps, water bottle).
-- Room size is never entered by users; the box must self-measure (laser triangulation / projector structured light).
+Plus:
+- **"Look at this":** hold an item up and it names it, or shows where it belongs (put-away).
+- **Setup day:** the head surveys the walls, someone does a handheld walkthrough, and staff answer only the unknowns. It keeps itself updated and asks when something changes. A full 3D model of the space comes later.
 
-## Roadmap
+The old master plan (some parts are now superseded, see Decisions): https://claude.ai/artifact/PKU43dsT8cKbtiLKjqc7yo
 
-| Phase   | What                                                                             | Cost           | Gate to pass                                                          |
-| ------- | -------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
-| 0 (now) | Eyes + brain on screen: model bake-off on 50 room photos, live home finder       | ₹0             | ≥90% found, ≤1 false dot per 20 questions, on 20 fresh live questions |
-| 1       | One real dot: ≤1 mW laser on 2 SG90 servos, ESP32, self-calibration, closed loop | ~₹1,500        | dot within 2 cm of target from 3 m, 9/10                              |
-| 2       | Thousands of dots: projector engine, structured-light room scan                  | ₹0–10k         | 50 caps at once; floor area within 3%                                 |
-| 3       | Bright dots, whole room: galvo point mode, pan-tilt head, first skill pack       | ₹15–30k        | works in daylight                                                     |
-| 4       | The perfect box: holographic SLM, 100 independent dots, all on-device            | up to ₹10 lakh | —                                                                     |
+## Decisions (do not reopen without asking)
 
-## What is in the repo
+- **Pointer: a projector, not a laser** (decided 16 Dec 2026). It can outline exact boxes and drawers, show text, and is safer around eyes. *This replaces the earlier "dots only, laser first" decision.*
+- Camera for now: Samsung S22 Ultra via the **IP Webcam** Android app (`/shot.jpg`).
+- Compute for now: MacBook **M1 Air, 8 GB**. Free and local first.
+- **Vision: Moondream cloud** (`moondream` package, `MOONDREAM_API_KEY`). Cloudflare's Moondream is broken on Cloudflare's side; **Cloudflare is kept only for Whisper** (voice).
+- **YOLOE is dropped** for now; the code is still in the repo but unused.
+- Demo budget: Manoj can self-fund about **₹3–4 lakh**. A big, clumsy demo rig is fine; compact custom PCBs come after investment.
+- Always-on watching must run **locally**; the cloud only handles rare hard questions (cost).
 
-- `laser_eye/finders/` — every finder returns `{query: [(x, y, score), ...]}` in full-res pixels.
-  `yoloe` (YOLOE-26 via ultralytics, local), `moondream_cf` (see Known issue 1), `sam3_hf` + `gdino_hf` (Kaggle GPU).
-  Base class supports tiling (`grid`): full frame + tiles, cut-edge objects dropped, duplicates merged.
-- `laser_eye/live.py` — the home finder: `python -m laser_eye.live [--files img...] [--finder yoloe|moondream] [--grid N] [--voice] [--memory-every MIN]`.
-  Includes last-seen memory (SQLite), head no-aim zones (safety), push-to-talk voice.
-- `tools/capture.py`, `tools/label.py`, `tools/bakeoff.py`, `tools/score.py` — the Phase 0 model race.
-- `notebooks/kaggle_bakeoff.ipynb` — SAM 3 + Grounding DINO on Kaggle.
-- `tests/test_core.py` — 23 tests, no models or network needed.
+## Where things stand
 
-## Environment facts on this Mac (learned the hard way)
+**Done and tested**
+- `laser_eye/finders/moondream_cloud.py`: Moondream cloud finder with retries and backoff (the free tier returns HTTP 429s and drops connections), at most 2 calls in flight, a 60 s socket timeout, and parallel tiles.
+- `laser_eye/zoom.py`: "look closer" ladder (tiles → zoomed crops → re-check). Covered by `tests/test_zoom.py`.
+- `tools/playground.py`: a local web page to pick any photo and ask anything. Run `python -m tools.playground` and open http://127.0.0.1:8765.
+- Whisper on Cloudflare transcribed a synthetic clip correctly. **The real microphone is untested.**
+- `pytest`: **27 passed** (no models or network needed).
 
-- `python3` is **Python 3.15**; `python -m venv` fails at `ensurepip` (also with 3.12) — likely a pip config/env issue,
-  not yet diagnosed. **Working setup:** `uv venv --python 3.12 .venv && source .venv/bin/activate && uv pip install -r requirements-mac.txt`.
-  Always install with `uv pip install`, never bare `pip`.
-- `pytest` → 23 passed. YOLOE-26 downloads and runs on the sample image (`ultralytics/assets/bus.jpg`).
-- First ultralytics import prints a settings message to stdout; it once polluted a `$(python -c ...)` capture. Harmless now.
+**What testing on Manoj's own photos showed (Nov–Dec 2026)**
+- Moondream finds big things but **doesn't know what small things are**: it missed the car keys and both coin cells, swapped the wallet and phone, and in the room photo found only large objects.
+- "Look closer" didn't help, because the same model checks itself.
+- **FastSAM-s** (class-agnostic boxes; `FastSAM-s.pt` is local and git-ignored) boxed **every** desk item, including the coin cells and the key fob, in 3.8 s on MPS. This is the first half of "teach it my things".
 
-## Known issues — fix these first, in order
+**Next: "teach it my things" (half built, waiting on Manoj)**
+1. FastSAM proposals on tiles → **DINOv2-small** fingerprints → compare with enrolled examples. Each box goes to the thing it looks most like, so the phone and wallet can't both win the same box. Untaught names fall back to Moondream.
+2. Teaching in the playground: draw a box, type a name; examples saved to `data/things/` (git-ignored).
+3. **Manoj to do:** `uv pip install transformers`; take 3 teaching photos with things moved between shots and one phone face-down, plus 2 test photos named `test_*.jpg`, all in `data/photos/`.
+4. Gate: at least **9 out of 10** taught things found on *fresh* photos.
 
-1. **Moondream on Cloudflare returns empty results.** `@cf/moondream/moondream3.1-9B-A2B` answers every task
-   (`point`, `detect`, even `query`) with `{"result":{},"success":true}`. Fix: switch to Moondream's own cloud
-   (free $5/month credits): `uv pip install moondream`; `md.vl(api_key=...).point(pil_image, "window")["points"]`
-   returns points with normalised `x`, `y` in 0..1. Add `MOONDREAM_API_KEY` to config/.env.example/requirements,
-   create `laser_eye/finders/moondream_cloud.py`, point `make_finder("moondream")` at it, delete `moondream_cf.py`,
-   update README + PHASE0 docs. Keep Cloudflare only for Whisper. (Manoj may already have unzipped
-   `laser-eye-update-1.zip`, which contains exactly this change — check before redoing it.)
-2. **Cloudflare Whisper (voice) is untested** and may have the same empty-result problem. If it does, switch to
-   local speech-to-text on the M1 (e.g. `mlx-whisper` or `whisper.cpp`, small/base model) — free and offline.
-3. **YOLOE misses scenery** ("tree", "window") at `conf=0.15`. Expected: it is an object detector. Add a `--conf`
-   flag to `live.py` for experiments. Don't lower the default: a false dot is worse than a miss.
-4. **Live window freezes** between requests (`cv2.waitKey(1500)` then blocking `input()`). Make the display
-   non-blocking or keep it responsive (e.g. a display thread or a polling loop).
-5. Repo is not on GitHub yet. Manoj will create `julydeath/laser-eye` (private) later; do not push until he asks.
+**Roadmap after that** (details in `docs/BUSINESS.md`)
 
-## Next steps after the fixes (Phase 0, see docs/PHASE0.md)
+| Phase | What | Rough time (part-time) |
+|---|---|---|
+| 1 | Software on the Mac: teach-and-find, "look at this", shelf map with label reading (OCR), voice | 4–6 weeks |
+| 2 | Head version 1: camera and projector on a motorised mount (or a fixed projector with a moving mirror); calibration; outline a target | 6–8 weeks |
+| 3 | Setup day: survey, walkthrough matching, staff questions, change detection | 6–8 weeks |
+| 4 | Mini-shop demo at home and a demo video | 2–3 weeks |
+| 5 | Pilot at 1–2 real places | 2–3 months |
 
-1. Run the Moondream side-by-side on the sample image (windows, trees, people) vs YOLOE.
-2. S22 setup (IP Webcam, `.env` camera URL), `python -m tools.capture`, live test on a real table.
-3. Mount the phone where it will stay; take 50 photos; label; bake-off (YOLOE grid 1/2/3, Moondream on the Mac;
-   SAM 3 + Grounding DINO on Kaggle); score; pick a winner; Gate 0 test.
-4. Then plan Phase 1 (parts list only after Gate 0 passes).
+## Open issues
+- The live window (`laser_eye/live.py`) freezes between requests because of a blocking `input()`.
+- Possibly make "Look closer" default to off in the playground (it's slow and didn't help).
+- `mobileclip2_b.ts` (253 MB, used by YOLOE) is kept out of git because it's over GitHub's 100 MB limit. Ultralytics re-downloads it if YOLOE is ever used again.
+
+## Working in the cloud (web or phone sessions)
+- **Not in the repo:** `.env` (API keys), `data/photos/` (private home photos), model weights (`*.pt`, `*.ts`), `runs/`.
+- So a cloud session can read and edit code and docs and run `pytest` (after installing requirements), but **can't call Moondream** (no key) **or test on Manoj's photos.** Model runs happen on the Mac.
+- Environment on the Mac: Python 3.12 venv made with `uv` (`uv venv --python 3.12 .venv`); always install with `uv pip install`, never bare `pip`.
 
 ## How Manoj likes to work
-
-- He is a hobbyist builder learning by building; explain _why_, in plain words, step by step.
-- Agree the plan before writing big chunks of code. Small fixes: just do them and say what changed.
-- Run things yourself where you can and show results; don't hand him long command lists to type.
+- A hobbyist builder who learns by building. Explain *why*, in plain words, step by step.
+- Agree the plan before writing big chunks of code. For small fixes, just do them and say what changed.
+- Run things yourself where you can and show results; don't hand over long command lists to type.
 - Be honest about what is tested vs untested. No overclaiming.
-- Budget is tight: free options first; never suggest buying parts before the gate that needs them.
+- Budget is tight: free options first. Never suggest buying parts before the step that needs them.

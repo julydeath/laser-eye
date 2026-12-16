@@ -4,6 +4,7 @@ git+https://github.com/ultralytics/CLIP.git  # text encoder package YOLOE needs 
 opencv-python
 numpy
 pillow
+moondream                                    # Moondream cloud client (moondream finder)
 sounddevice                                  # voice push-to-talk (Day 9)
 pytest
 # First YOLOE run downloads yoloe-26s-seg.pt and a ~242 MB text encoder (mobileclip2_b.ts). Needs internet once.

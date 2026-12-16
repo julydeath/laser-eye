@@ -1,8 +1,10 @@
 """Cloudflare Workers AI client (free daily allocation).
 
-Used for two models that do not fit an 8 GB Mac:
-  @cf/moondream/moondream3.1-9B-A2B   - point / detect
-  @cf/openai/whisper-large-v3-turbo   - speech to text
+Used for speech to text (@cf/openai/whisper-large-v3-turbo).
+
+Moondream used to run here too, but Cloudflare's @cf/moondream/moondream3.1-9B-A2B
+answers every task with an empty {} (Nov 2026), so it now uses Moondream's own
+cloud: see finders/moondream_cloud.py.
 
 Setup (free): create a Cloudflare account, copy the Account ID, create an API
 token with the "Workers AI" permission, and put both in .env.
@@ -17,7 +19,6 @@ import urllib.request
 
 from .config import SETTINGS
 
-MOONDREAM = "@cf/moondream/moondream3.1-9B-A2B"
 WHISPER = "@cf/openai/whisper-large-v3-turbo"
 
 
@@ -44,9 +45,6 @@ def run(model: str, payload: dict, timeout: float = 60.0) -> dict:
         raise CloudflareError(f"{model}: {body.get('errors')}")
     return body.get("result", body)
 
-
-def jpeg_data_uri(jpeg_bytes: bytes) -> str:
-    return "data:image/jpeg;base64," + base64.b64encode(jpeg_bytes).decode()
 
 
 def transcribe(audio_bytes: bytes, language: str = "en") -> str:

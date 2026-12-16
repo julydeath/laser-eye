@@ -3,7 +3,7 @@
 Run each finder where it fits (see docs/PHASE0.md):
   Mac:        python -m tools.bakeoff --finder yoloe --grid 1
               python -m tools.bakeoff --finder yoloe --grid 2
-              python -m tools.bakeoff --finder moondream          (Cloudflare)
+              python -m tools.bakeoff --finder moondream          (Moondream cloud)
   Kaggle GPU: python -m tools.bakeoff --finder sam3
               python -m tools.bakeoff --finder gdino --grid 2
 

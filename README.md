@@ -17,7 +17,7 @@ S22 Ultra (IP Webcam) ──photo──▶ Mac (orchestrator)
                                   ├─ commands.py   sentence → find / count + target
                                   ├─ finders/      "where is X?" → points
                                   │    yoloe       YOLOE-26, on the Mac
-                                  │    moondream   Moondream 3.1, Cloudflare (free)
+                                  │    moondream   Moondream 3, Moondream cloud (free credits)
                                   │    sam3, gdino SAM 3, Grounding DINO, Kaggle GPU (bake-off)
                                   ├─ memory.py     last-seen log for hidden things
                                   ├─ safety.py     no dots near heads
@@ -33,7 +33,7 @@ That is what lets the bake-off compare very different models, and lets the box s
 git clone https://github.com/julydeath/laser-eye.git && cd laser-eye
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-mac.txt
-cp .env.example .env          # camera URL + Cloudflare keys
+cp .env.example .env          # camera URL, Moondream + Cloudflare keys
 pytest                        # tests run without any model or camera
 python -m tools.capture       # take test photos from the phone
 ```

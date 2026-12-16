@@ -10,3 +10,11 @@ results/
 *.pt
 *.sqlite
 .DS_Store
+
+# big model files: over GitHub limit, re-downloaded by ultralytics
+mobileclip*.ts
+# Claude Code worktrees and local launch config
+.claude/worktrees/
+.claude/launch.json
+# taught examples (private photos)
+data/things/
