@@ -1,6 +1,8 @@
 # Laser Eye: handoff (read this first)
 
-Last updated: **17 December 2026**. This file is the working context for any Claude session, on the Mac, on the web or on the phone. Then read `README.md`, `docs/PHASE0.md` and `docs/BUSINESS.md`.
+Last updated: **18 December 2026**. This file is the working context for any Claude session, on the Mac, on the web or on the phone. Then read `docs/SYSTEM_DESIGN.md` (the cloud-first plan), `README.md`, `docs/PHASE0.md` and `docs/BUSINESS.md`.
+
+**Work now continues in cloud sessions** (Manoj is travelling: phone or another laptop). Active branch: `claude/laser-eye-cloudflare-7e955d-72jvar` (holds the "Teach it my things" commit, which is not on `main` yet).
 
 ## What Laser Eye is
 
@@ -25,7 +27,9 @@ The old master plan (some parts are now superseded, see Decisions): https://clau
 - **Vision: Moondream cloud** (`moondream` package, `MOONDREAM_API_KEY`). Cloudflare's Moondream is broken on Cloudflare's side; **Cloudflare is kept only for Whisper** (voice).
 - **YOLOE is dropped** for now; the code is still in the repo but unused.
 - Demo budget: Manoj can self-fund about **₹3–4 lakh**. A big, clumsy demo rig is fine; compact custom PCBs come after investment.
-- Always-on watching must run **locally**; the cloud only handles rare hard questions (cost).
+- **Cloud-first** (decided 18 Dec 2026, replaces "always-on watching runs locally"): all models run in the cloud. The site box only detects change and uploads a photo **when something moves**; no continuous video. Full plan in `docs/SYSTEM_DESIGN.md`.
+- **Don't guess:** when unsure, show the top 2 or "last seen here", never a confident wrong answer. Every correction is stored as a hard negative.
+- Fingerprints live in **Postgres + pgvector**; a **global** library (review queue) and a **private** per-customer library (used for training only with opt-in); **weekly fine-tuning** that ships only if it passes a fixed test set.
 
 ## Where things stand
 
@@ -34,7 +38,7 @@ The old master plan (some parts are now superseded, see Decisions): https://clau
 - `laser_eye/zoom.py`: "look closer" ladder (tiles → zoomed crops → re-check). Covered by `tests/test_zoom.py`.
 - `tools/playground.py`: a local web page to pick any photo and ask anything. Run `python -m tools.playground` and open http://127.0.0.1:8765.
 - Whisper on Cloudflare transcribed a synthetic clip correctly. **The real microphone is untested.**
-- `pytest`: **27 passed** (no models or network needed).
+- `pytest`: **36 passed** (no models or network needed).
 
 **What testing on Manoj's own photos showed (Nov–Dec 2026)**
 - Moondream finds big things but **doesn't know what small things are**: it missed the car keys and both coin cells, swapped the wallet and phone, and in the room photo found only large objects.
@@ -67,9 +71,16 @@ The old master plan (some parts are now superseded, see Decisions): https://clau
 - Possibly make "Look closer" default to off in the playground (it's slow and didn't help).
 - `mobileclip2_b.ts` (253 MB, used by YOLOE) is kept out of git because it's over GitHub's 100 MB limit. Ultralytics re-downloads it if YOLOE is ever used again.
 
+## Next step (agreed 18 Dec 2026)
+The **cloud bake-off** (see `docs/SYSTEM_DESIGN.md`): Gemini Flash vs Gemini Pro vs SAM 3 + Gemini judge, on fresh photos. Waiting on Manoj for:
+1. A Gemini API key (Google AI Studio) and a SAM 3 host key (Roboflow or fal.ai), saved as **cloud environment secrets**, not pasted in chat.
+2. A way to get test photos into the cloud session (fresh photos plus the answer key). They must not be committed.
+
 ## Working in the cloud (web or phone sessions)
 - **Not in the repo:** `.env` (API keys), `data/photos/` (private home photos), model weights (`*.pt`, `*.ts`), `runs/`.
-- So a cloud session can read and edit code and docs and run `pytest` (after installing requirements), but **can't call Moondream** (no key) **or test on Manoj's photos.** Model runs happen on the Mac.
+- Tests run in the cloud: `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python opencv-python-headless numpy pillow pytest`, then `.venv/bin/python -m pytest -q` (36 passed on 18 Dec 2026).
+- A cloud session **can't call Moondream or Gemini until the keys are saved as environment secrets**, and has none of Manoj's photos.
+- The cloud session's web page (playground) is not reachable from a phone; that needs the Railway server (build step 2 in the design).
 - Environment on the Mac: Python 3.12 venv made with `uv` (`uv venv --python 3.12 .venv`); always install with `uv pip install`, never bare `pip`.
 
 ## How Manoj likes to work
